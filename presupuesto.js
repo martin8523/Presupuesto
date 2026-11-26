@@ -92,6 +92,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Acepta números o textos tipo "$ 1.030.000" / "1.030.000,50"
+  // Formato de montos: punto como separador de miles y coma decimal (ej: 1.250.000 / 1.234,5)
+  function formatearMonto(n) {
+    return (Number(n) || 0).toLocaleString("es-AR");
+  }
+
   function parsearPrecio(valor) {
     if (typeof valor === "number") return valor;
     if (valor === null || valor === undefined) return NaN;
@@ -133,12 +138,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!detalle) return 0;
     detalle.querySelectorAll(".item-row").forEach(row => {
       const cantidad = parseFloat(row.querySelector(".cantidad")?.value) || 0;
-      const precio = parseFloat(row.querySelector(".precio")?.textContent) || 0;
+      const precio = parseFloat(row.querySelector(".precio")?.dataset.valor) || 0;
       total += cantidad * precio;
       const importeEl = row.querySelector(".importe");
-      if (importeEl) importeEl.textContent = (cantidad * precio).toFixed(0);
+      if (importeEl) importeEl.textContent = formatearMonto(Math.round(cantidad * precio));
     });
-    if (totalEl) totalEl.textContent = total.toLocaleString("es-AR");
+    if (totalEl) totalEl.textContent = formatearMonto(total);
     return total;
   }
 
@@ -148,7 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
     detalle.querySelectorAll(".item-row").forEach(row => {
       const select = row.querySelector("select");
       const cantidad = parseInt(row.querySelector(".cantidad")?.value) || 0;
-      const precio = parseFloat(row.querySelector(".precio")?.textContent) || 0;
+      const precio = parseFloat(row.querySelector(".precio")?.dataset.valor) || 0;
 
       if (select && select.value && cantidad > 0) {
         items.push({
@@ -198,6 +203,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const labelPrecio = document.createElement("label");
     labelPrecio.textContent = "0";
+    labelPrecio.dataset.valor = "0";
     labelPrecio.className = "precio";
     labelPrecio.setAttribute("for", `cantidad-item-${idUnico}`);
 
@@ -223,10 +229,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const selected = select.selectedOptions[0];
       if (!selected || !selected.value) {
         labelDesc.textContent = "";
+        labelPrecio.dataset.valor = "0";
         labelPrecio.textContent = "0";
       } else {
         labelDesc.textContent = selected.value;
-        labelPrecio.textContent = parseFloat(selected.dataset.precio).toFixed(0);
+        const precioItem = Math.round(parseFloat(selected.dataset.precio)) || 0;
+        labelPrecio.dataset.valor = String(precioItem);
+        labelPrecio.textContent = formatearMonto(precioItem);
       }
       calcularTotal();
     });
